@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function LoginForm({ onLogin }) {
+export default function LoginForm({ onLogin, onSwitch }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -35,6 +35,7 @@ export default function LoginForm({ onLogin }) {
         <button type="submit">Login</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
+      <p className="switch-link">Need an account? <button onClick={onSwitch}>Register</button></p>
     </div>
   )
 }
