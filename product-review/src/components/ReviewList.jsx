@@ -1,27 +1,39 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import ReviewForm from './ReviewForm'
 
-const API_URL = 'http://localhost:3001'
-
-function ReviewList() {
-  // TODO Task 3: declare state for reviews array
+export default function ReviewList() {
+  const [reviews, setReviews] = useState([])
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    // TODO Task 3: fetch GET /api/reviews and store in state
+    let active = true
+    async function loadReviews() {
+      try {
+        const response = await fetch('http://localhost:3001/api/reviews')
+        if (!response.ok) throw new Error('Request failed')
+        const saved = await response.json()
+        if (active) setReviews(current => [...current, ...saved])
+      } catch {
+        if (active) setError('Could not load the saved reviews.')
+      }
+    }
+    loadReviews()
+    return () => { active = false }
   }, [])
-
-  const handleNewReview = (review) => {
-    // TODO Task 3: add review to local state
-  }
 
   return (
     <div className="review-section">
-      <ReviewForm onSubmit={handleNewReview} />
+      <ReviewForm />
+      {error && <p role="alert" className="error">{error}</p>}
       <div className="review-list">
-        {/* TODO Task 3: map over reviews and render each one */}
+        {reviews.map(review => (
+          <article className="review-card" key={review.id}>
+            <strong>{review.productTitle}</strong>
+            <p>{review.reviewText}</p>
+            <small>Rating: {review.rating}/5</small>
+          </article>
+        ))}
       </div>
     </div>
   )
 }
-
-export default ReviewList
