@@ -1,26 +1,47 @@
 import { useState } from 'react'
 
-const API_URL = 'http://localhost:3001'
+export default function ReviewForm({ onSubmit }) {
+  const [productTitle, setProductTitle] = useState('')
+  const [reviewText, setReviewText] = useState('')
+  const [rating, setRating] = useState('3')
+  const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
 
-function ReviewForm({ onSubmit }) {
-  // TODO Task 4: declare state for productTitle, reviewText, and rating
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    // TODO Task 4: POST to /api/reviews
-    // TODO Task 4: if response.ok, call onSubmit with the review data
-    // TODO Task 4: reset the form fields
+  async function postReview(event) {
+    event.preventDefault()
+    setError('')
+    const review = { productTitle, reviewText, rating: Number(rating) }
+    setSending(true)
+    try {
+      const response = await fetch('http://localhost:3001/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(review)
+      })
+      if (!response.ok) throw new Error('Request failed')
+      onSubmit({ id: Date.now(), ...review })
+      setProductTitle('')
+      setReviewText('')
+      setRating('3')
+    } catch {
+      setError('Could not post the review. Please try again.')
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="review-form">
+    <form className="review-form" onSubmit={postReview}>
       <h3>Write a Review</h3>
-      {/* TODO Task 4: controlled input for productTitle */}
-      {/* TODO Task 4: controlled textarea for reviewText */}
-      {/* TODO Task 4: controlled select for rating (options 1–5) */}
-      <button type="submit">Post Review</button>
+      <label>Product title <input type="text" required value={productTitle} onChange={e => setProductTitle(e.target.value)} /></label>
+      <label>Review <textarea value={reviewText} onChange={e => setReviewText(e.target.value)} /></label>
+      <label>Rating
+        <select value={rating} onChange={e => setRating(e.target.value)}>
+          {[1, 2, 3, 4, 5].map(value => <option key={value}>{value}</option>)}
+        </select>
+      </label>
+      {error && <p className="error" role="alert">{error}</p>}
+      <button disabled={sending} type="submit">Post Review</button>
     </form>
   )
 }
-
-export default ReviewForm

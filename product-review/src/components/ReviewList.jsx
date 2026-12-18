@@ -23,7 +23,7 @@ export default function ReviewList() {
 
   return (
     <div className="review-section">
-      <ReviewForm />
+      <ReviewForm onSubmit={review => setReviews(current => [review, ...current])} />
       {error && <p role="alert" className="error">{error}</p>}
       <div className="review-list">
         {reviews.map(review => (
